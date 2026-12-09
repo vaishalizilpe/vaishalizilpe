@@ -1,35 +1,107 @@
 # Hi, I'm Vaishali
 
-Analytics Engineer and AI builder. 12+ years of experience.
-Currently at Apple, first analytics hire on the ESCI team,
-building production AI systems with Python, dbt, Airflow and Snowflake.
+Senior Analytics Engineer. 12+ years. Currently at Apple, first analytics hire
+on the ESCI team, building production AI systems with Python, dbt, Airflow and
+Snowflake.
+
+**Four of the projects below are auditors.** They check code, pipelines,
+retrieval and models. Building something that produces an answer takes a
+weekend now. Knowing whether the answer is any good is the job, and that is
+where almost nothing exists.
 
 ---
 
-## 🤖 AI Projects
+## Auditors
 
-### 📄 SEC Filings RAG, and the harness that caught it lying
+### 📄 sec-filings: retrieval, and the harness that caught it lying
 **My first retrieval metric reported 4 out of 4. The system was actually at 1 out of 4.**
 
-It scored whether retrieval reached the right *file*, not the right *passage*. Pinterest's
-10-K is 540 chunks and every question contains the word "Pinterest", so landing some chunk
-from the right file was close to guaranteed. The test could barely fail.
+It scored whether retrieval reached the right *file*, not the right *passage*.
+Pinterest's 10-K is 540 chunks and every question contains the word
+"Pinterest", so landing some chunk from the right file was close to guaranteed.
+The test could barely fail.
 
-A retrieval pipeline over SEC filings for Pinterest, Snap, Reddit and Meta, rebuilt from
-EDGAR by a fetch script so every number is reproducible. The retriever is ordinary TF-IDF.
-The evaluation harness around it is the point.
+A retrieval pipeline over SEC filings for Pinterest, Snap, Reddit and Meta,
+rebuilt from EDGAR by a fetch script so every number is reproducible. The
+retriever is ordinary TF-IDF with a cross-encoder reranker. The evaluation
+harness around it is the point.
 
-**What sets it apart:** eleven findings logged in the order they happened, including six of
-my own predictions recorded as wrong with the measurement that disproved each one. An
-ablation across all 16 feature combinations found one of my own fixes was causing
-wrong-company answers, and it was removed. Hybrid retrieval, 80% lexical and 20% semantic,
-shipped only after proving pure embeddings are *worse* here: an exact figure like
-"$2.2 billion" is not a semantic concept and falls from rank 1 to rank 33.
+**What sets it apart:** 22 findings logged in the order they happened,
+including two metrics retired after I proved they were measuring the wrong
+thing. An agentic search loop found 7 to 10 of 12 required facts against a
+tuned baseline that found 5, and the baseline was measured first. An LLM judge
+grades answers without ever seeing the expected answer, matched hand labels 12
+out of 12, and passed four negative controls, two of them answers corrupted on
+purpose. A separate test confirms answers come from the retrieved documents
+rather than model memory. Hybrid retrieval, 80% lexical and 20% semantic,
+shipped only after proving pure embeddings are *worse* here: an exact figure
+like "$2.2 billion" is not a semantic concept and falls from rank 1 to rank 33.
 
-**Stack:** Python · scikit-learn · sentence-transformers · SEC EDGAR API
+**Stack:** Python · scikit-learn · sentence-transformers · Anthropic SDK · SEC EDGAR API
 👉 [GitHub](https://github.com/vaishalizilpe/sec-filings) · [Findings log](https://github.com/vaishalizilpe/sec-filings/blob/master/FINDINGS.md)
 
 ---
+
+### 🔎 llm-code-audit: four ways LLM API code breaks in production
+Reads Python source as a syntax tree and finds four specific mistakes. Reading
+the wrong block of the reply, which crashes the moment extended thinking is on.
+Building a new client on every request. No error handling on the network call.
+Nothing in the repo measuring anything.
+
+No model, no API key, no cost, and the same input always gives the same answer.
+
+**What sets it apart:** every rule is a mistake I made and fixed, not a style
+opinion. The first version was right one time in five, and the only thing that
+caught it was reading the hits by hand. 13 test cases now pin every false
+positive the rules have ever produced, CI runs the scanner against its own
+source, and the pipeline will not publish a precision figure until 30 hits have
+been labelled by hand. A count from a scanner nobody has checked is a guess
+with a decimal point.
+
+**Stack:** Python · ast · GitHub API · CI
+👉 [GitHub](https://github.com/vaishalizilpe/llm-code-audit)
+
+---
+
+### 🔍 airflow-dag-auditor
+An Airflow DAG that audits other Airflow deployments. Reads DAG, run, and task
+history through the Airflow 3 REST API and ranks the pipelines most likely to be
+causing problems.
+
+**What sets it apart:** it finds the failures nothing else reports. A task that
+fails regularly but passes on retry leaves the DAG green, so no dashboard shows
+it and no alert fires. The auditor reads archived attempt history and surfaces
+those runs specifically. It ships with a seeder that provisions a throwaway
+Airflow and generates three weeks of real run history from fixtures with
+documented ground truth, so every figure in the report can be checked by hand.
+
+**Stack:** Python · Airflow 3 · REST API · pytest
+👉 [GitHub](https://github.com/vaishalizilpe/airflow-dag-auditor)
+
+*v0: flakiness detection working end to end. Runtime drift and orphan detection next.*
+
+---
+
+### 🧠 second-opinion: what a small local model is actually good for
+An MCP server that lets Claude ask a 3B or 8B model running on my own laptop
+what it thinks. One tool, one file, standard library only, no API key and no
+network.
+
+**What sets it apart:** it was built to measure something, and it did. Two
+planted bugs with known answers produced the same failure both times. Correct
+that something is wrong. Wrong about what. A fix that is useless or harmful.
+On one, the proposed replacement was mathematically identical to the original
+at worse complexity. The bigger model was not safer: three times the latency,
+and its errors arrived wearing correct technical vocabulary. So the tool
+description now says what the tool is **bad** at, which is the thing that stops
+it being called on questions it cannot help with.
+
+**Stack:** Python · MCP · Ollama · stdio
+👉 [GitHub](https://github.com/vaishalizilpe/second-opinion)
+
+---
+
+## Apps
 
 ### 📊 Analytics AI Toolkit
 An AI reasoning suite for experimentation that grades its own output.
@@ -53,39 +125,20 @@ Claude, OpenAI, DeepSeek, and Gemini with one env var. 73 unit tests, green on e
 
 ---
 
-### 🔍 Airflow DAG Auditor
-An Airflow DAG that audits other Airflow deployments. Reads DAG, run, and task
-history through the Airflow 3 REST API and ranks the pipelines most likely to be
-causing problems.
-
-**What sets it apart:** it finds the failures nothing else reports. A task that
-fails regularly but passes on retry leaves the DAG green, so no dashboard shows
-it and no alert fires. The auditor reads archived attempt history and surfaces
-those runs specifically. It ships with a seeder that provisions a throwaway
-Airflow and generates three weeks of real run history from fixtures with
-documented ground truth, so every figure in the report can be checked by hand.
-
-**Stack:** Python · Airflow 3 · REST API · pytest
-👉 [GitHub](https://github.com/vaishalizilpe/airflow-dag-auditor)
-
-*v0: flakiness detection working end to end. Runtime drift and orphan detection next.*
-
----
-
 ### 🟠 deLOD: Tableau Calculation Coach
-Claude-powered app that generates, explains, and debugs Tableau
-calculated fields from plain English. 3 modes. 5 domain schemas.
-Includes Tableau Public schema import and CSV field inference.
+Generates, explains, and debugs Tableau calculated fields from plain English.
+3 modes. 5 domain schemas. Includes Tableau Public schema import and CSV field
+inference.
 
-**Stack:** Python · Claude API · Streamlit · Prompt Engineering
+**Stack:** Python · Claude API · Streamlit
 👉 [GitHub](https://github.com/vaishalizilpe/deLOD) · [Live App](https://delodbyvz.streamlit.app)
 
 ---
 
 ### 🎓 Zero to PhD
-Give it a topic and a number of days. Get a structured, day-by-day
-learning plan built entirely on free resources at Harvard/MIT quality,
-ending with something you actually built. No link dumps, no paywalls.
+Give it a topic and a number of days. Get a structured, day-by-day learning plan
+built entirely on free resources at Harvard and MIT quality, ending with
+something you actually built. No link dumps, no paywalls.
 
 **Stack:** Claude Code · Markdown
 👉 [GitHub](https://github.com/vaishalizilpe/zero-to-phd)
@@ -93,8 +146,8 @@ ending with something you actually built. No link dumps, no paywalls.
 ---
 
 ### 🎯 AI Career Advisor
-Fetches real job postings, extracts in-demand skills via NLP,
-calls AI model for personalized career gap analysis across 500+ postings per session.
+Fetches real job postings, extracts in-demand skills via NLP, and runs a
+personalized career gap analysis across 500+ postings per session.
 
 **Stack:** Python · Claude API · Adzuna API · Streamlit · DuckDB
 👉 [GitHub](https://github.com/vaishalizilpe/ai-skills-salary-advisor) · [Live App](https://ai-skills-career-advisor.streamlit.app)
@@ -102,8 +155,8 @@ calls AI model for personalized career gap analysis across 500+ postings per ses
 ---
 
 ### 💬 Text-to-SQL Job Market Chatbot
-Ask any question in plain English. AI model converts it to SQL,
-runs it against a real database, and explains the answer.
+Ask any question in plain English. The model converts it to SQL, runs it against
+a real database, and explains the answer.
 
 **Stack:** Python · Claude API · DuckDB · Streamlit
 👉 [GitHub](https://github.com/vaishalizilpe/text-to-sql-chatbot)
@@ -111,34 +164,26 @@ runs it against a real database, and explains the answer.
 ---
 
 ### ✅ Finance Metrics Validator
-Automates KPI reconciliation with in-memory SQL validation.
-CI-gated on every push, so no manual QA is required.
+Automates KPI reconciliation with in-memory SQL validation. CI-gated on every
+push, so no manual QA is required.
 
 **Stack:** Python · SQL · DuckDB · GitHub Actions
 👉 [GitHub](https://github.com/vaishalizilpe/finance-metrics-validator)
 
 ---
 
-## Core Strengths
-- Data modeling and warehouse design
-- dbt transformation architecture
-- Metric definition and validation systems
-- SQL and Python data quality frameworks
-- Claude API skill development and production deployment
-- Stakeholder-ready analytics outputs
-
 ## Engineering Principles
 - Metrics must be reproducible
 - Data must be testable
 - Pipelines must be observable
 - Assumptions must be documented
-- Tools must work from the terminal
+- A measurement nobody has checked by hand is a guess
 
 ---
 
 ## 🛠️ Stack
-**AI:** Claude API · Anthropic SDK · Prompt Engineering · LLM Integration
-**Data Engineering:** dbt · Snowflake · GCP · BigQuery · Postgres · DuckDB
+**AI:** Claude API · Anthropic SDK · MCP · RAG · Embeddings · Retrieval Evaluation · Prompt and Context Engineering · Local models via Ollama
+**Data Engineering:** dbt · Snowflake · GCP · BigQuery · Postgres · DuckDB · Airflow
 **Languages:** Python · SQL
 **BI:** Tableau · Streamlit · Alteryx
 
