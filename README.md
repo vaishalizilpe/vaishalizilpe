@@ -4,7 +4,7 @@ Senior Analytics Engineer. 12+ years. Currently at Apple, first analytics hire
 on the ESCI team, building production AI systems with Python, dbt, Airflow and
 Snowflake.
 
-**Four of the projects below are auditors.** They check code, pipelines,
+**Five of the projects below are auditors.** They check code, pipelines,
 retrieval and models. Building something that produces an answer takes a
 weekend now. Knowing whether the answer is any good is the job, and that is
 where almost nothing exists.
@@ -87,17 +87,34 @@ An MCP server that lets Claude ask a 3B or 8B model running on my own laptop
 what it thinks. One tool, one file, standard library only, no API key and no
 network.
 
-**What sets it apart:** it was built to measure something, and it did. Two
-planted bugs with known answers produced the same failure both times. Correct
-that something is wrong. Wrong about what. A fix that is useless or harmful.
-On one, the proposed replacement was mathematically identical to the original
-at worse complexity. The bigger model was not safer: three times the latency,
-and its errors arrived wearing correct technical vocabulary. So the tool
-description now says what the tool is **bad** at, which is the thing that stops
-it being called on questions it cannot help with.
+**What sets it apart:** it was built to measure something, and the measurement
+came back against it. Two planted bugs suggested the model was reliably right
+about **where** a bug is and wrong about **why**, so that went in the README.
+A proper test disproved it, and the correction is on the page under the original
+claim rather than quietly replacing it. The tool description now carries the
+measured numbers and states that its useful range is unproven.
 
 **Stack:** Python · MCP · Ollama · stdio
 👉 [GitHub](https://github.com/vaishalizilpe/second-opinion)
+
+---
+
+### 📐 bug-spotter: can a small local model point at the line where a bug is?
+Seventeen real bugs taken from my own repositories, each embedded in a realistic
+function of about twenty six lines, with the line that is wrong labelled.
+
+**What sets it apart:** it measures against chance, which almost nothing does.
+The 3B found 0 of 14 where random guessing scores 11%, so it is worse than
+chance. The 8B found 3 where chance is 7%. Neither ever named the right line
+and only the right line, in 34 attempts, and both produced perfectly formatted,
+confidence-labelled output every single time. The first version of this
+measurement reported 82% and was measuring snippet length, since on a two line
+snippet naming both lines is a guaranteed hit. That version and its failure are
+kept in the README. The result ended a planned fine-tuning project in two hours
+with no training run.
+
+**Stack:** Python · Ollama · local models
+👉 [GitHub](https://github.com/vaishalizilpe/bug-spotter)
 
 ---
 
